@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+     <link rel="stylesheet" href="style.css">
+     <script src="scripts.js" defer></script>
+</head>
+
+<body>
+
+    <h1>Produktadministration</h1>
+
+<form class="inputinfo">
+    <div class="form-group">
+        <div>
+         <label for="Produktnamn">Produktnamn</label>
+         <input type="text" id="Produktnamn" name="Produktnamn" required>
+         </div>
+
+         <div>
+         <label for="Pris">Pris</label>
+         <input type="number" id="Pris" name="Pris" required>
+         </div>
+
+         <div> 
+         <label for="SKU">SKU</label>
+         <input type="text" id="SKU" name="SKU" required>
+         </div>
+    </div>
+
+         <div class="description">
+         <label for="Beskrivning">Beskrivning</label>
+         <textarea id="Beskrivning" name="Beskrivning" required></textarea>
+    </div>
+
+    
+    <button type="submit" id="add-button">Lägg till produkt </button>
+    
+</form>
+
+<table>
+       <thead>
+           <tr>
+               <th>Produkt</th>
+               <th>Pris</th>
+               <th>SKU</th>
+               <th></th>
+           </tr>
+       </thead>
+
+       <tbody id="product-list">
+
+        </tbody>
+</table>
+
+
+    
+</body>
+</html>
