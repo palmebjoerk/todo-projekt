@@ -7,115 +7,89 @@ const description = document.querySelector("#Beskrivning");
 
 const productList = document.querySelector("#product-list");
 
-form.addEventListener("submit", async function(event) {
+form.addEventListener("submit", async function (event) {
+  event.preventDefault();
 
-    event.preventDefault();
+  const nameValue = productName.value;
+  const priceValue = price.value;
+  const skuValue = sku.value;
+  const descriptionValue = description.value;
 
-    // Hämta värden från formuläret
-    const nameValue = productName.value;
-    const priceValue = price.value;
-    const skuValue = sku.value;
-    const descriptionValue = description.value;
+  const product = {
+    name: nameValue,
+    price: priceValue,
+    sku: skuValue,
+    description: descriptionValue,
+  };
 
-    // Skapa ett objekt med produktinformationen
-    const product = {
-        name: nameValue,
-        price: priceValue,
-        sku: skuValue,
-        description: descriptionValue
-    };
+  const response = await fetch("/api/products", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(product),
+  });
 
-    // Skicka informationen till servern
-    const response = await fetch("/api/products", {
-        method: "POST",
-        headers: {
-            "Content-Type": "application/json"
-        },
-        body: JSON.stringify(product)
-    });
+  const result = await response.json();
 
-    const result = await response.json();
+  if (response.ok) {
+    console.log("Produkten har sparats!");
 
-    // Kontrollera om produkten sparades
-    if (response.ok) {
+    form.reset();
 
-        console.log("Produkten har sparats!");
-
-        form.reset();
-
-        loadProducts();
-
-    } else {
-
-        alert(result.error);
-
-    }
-
+    loadProducts();
+  } else {
+    alert(result.error);
+  }
 });
 
- async function loadProducts() {
+async function loadProducts() {
+  const response = await fetch("/api/products");
 
-    const response = await fetch("/api/products");
+  const products = await response.json();
 
-    const products = await response.json();
+  productList.innerHTML = "";
 
-    // Töm tabellen innan vi lägger in produkterna
-    productList.innerHTML = "";
+  products.forEach((product) => {
+    const newRow = document.createElement("tr");
 
-    // Gå igenom alla produkter
-    products.forEach(product => {
+    const nameCell = document.createElement("td");
+    const priceCell = document.createElement("td");
+    const skuCell = document.createElement("td");
+    const deleteCell = document.createElement("td");
 
-        const newRow = document.createElement("tr");
+    nameCell.textContent = product.Produktnamn;
+    priceCell.textContent = product.Pris + " kr";
+    skuCell.textContent = product.SKU;
 
-        const nameCell = document.createElement("td");
-        const priceCell = document.createElement("td");
-        const skuCell = document.createElement("td");
-        const deleteCell = document.createElement("td");
+    const deleteButton = document.createElement("button");
 
-        nameCell.textContent = product.Produktnamn;
-        priceCell.textContent = product.Pris + " kr";
-        skuCell.textContent = product.SKU;
+    deleteButton.textContent = "Ta bort";
+    deleteButton.type = "button";
 
-        const deleteButton = document.createElement("button");
-
-        deleteButton.textContent = "Ta bort";
-        deleteButton.type = "button";
-
-        deleteButton.addEventListener("click", function() {
-            newRow.remove();
+    deleteButton.addEventListener("click", async function () {
+      try {
+        const response = await fetch(`/api/products/${product.ID}`, {
+          method: "DELETE",
         });
+        const result = await response.json();
 
-        deleteCell.appendChild(deleteButton);
-
-        newRow.append(
-            nameCell,
-            priceCell,
-            skuCell,
-            deleteCell
-        );
-
-        productList.appendChild(newRow);
-
-    });
-
-}
-
-// Hämta produkterna när sidan öppnas
-loadProducts();
-
-
-app.delete("/api/products/:id", (req, res) => {
-
-    const id = req.params.id;
-
-    db.run("DELETE FROM Products WHERE ID = ?", [id], function(err) {
-
-        if (err) {
-            return res.status(500).json({ error: err.message });
+        if (!response.ok) {
+          throw new Error(result.error || "Kunde inte ta bort produkten.");
         }
 
-        res.json({ message: "Produkten har tagits bort!" });
-
+        newRow.remove();
+      } catch (error) {
+        alert(error.message);
+      }
     });
 
-});
+    deleteCell.appendChild(deleteButton);
+
+    newRow.append(nameCell, priceCell, skuCell, deleteCell);
+
+    productList.appendChild(newRow);
+  });
+}
+
+loadProducts();
